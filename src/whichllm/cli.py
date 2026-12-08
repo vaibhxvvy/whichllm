@@ -115,6 +115,11 @@ def main(
         "--profile",
         help="Ranking profile: general | coding | vision | math | any",
     ),
+    uncensored: bool = typer.Option(
+        False,
+        "--uncensored",
+        help="Only uncensored / abliterated models",
+    ),
     json_output: bool = typer.Option(False, "--json", help="Output as JSON"),
     markdown_output: bool = typer.Option(
         False,
@@ -191,6 +196,7 @@ def main(
         details=details,
         min_params=min_params,
         profile=profile,
+        uncensored=uncensored,
         json_output=json_output,
         markdown_output=markdown_output,
         cpu_only=cpu_only,

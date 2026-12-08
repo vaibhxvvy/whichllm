@@ -30,6 +30,7 @@ from whichllm.models.benchmark import (
     lookup_benchmark_evidence,
 )
 from whichllm.models.roles import find_base_checkpoints
+from whichllm.models.uncensored import model_is_uncensored
 from whichllm.models.types import ModelInfo
 
 # Quality points a code-tuned model gains under --profile coding when it has
@@ -165,8 +166,12 @@ def rank_models(
     min_params_b: float | None = None,
     evidence_filter: str = "any",
     fit_filter: str = "any",
+    uncensored: bool = False,
 ) -> list[CompatibilityResult]:
     """Rank models by quality for the given hardware. Returns top N results.
+
+    ``uncensored`` keeps only uncensored models. They all carry the same
+    derivative penalty, so it is dropped there; the default ranking keeps it.
 
     ``task_scores`` are the active profile's scores (coding, math, vision).
     A model with task evidence is ranked on it instead of its general score.
@@ -208,6 +213,9 @@ def rank_models(
         if _is_excluded_model(model.id) or model.id in base_checkpoints:
             continue
         if _is_auxiliary_model(model) or _understates_its_base(model, params_by_repo):
+            continue
+        is_uncensored_model = model_is_uncensored(model)
+        if uncensored and not is_uncensored_model:
             continue
         if not _matches_profile(model, task_profile):
             continue
@@ -339,7 +347,9 @@ def rank_models(
                 family_likes=family_max_likes.get(fid, 0),
                 benchmark_avg=bench_avg,
                 benchmark_source=bench_evidence.source,
+                exempt_uncensored=uncensored,
             )
+            compat.uncensored = is_uncensored_model
             if (
                 coding_profile
                 and basis == "general"

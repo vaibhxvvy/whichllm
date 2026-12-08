@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- `--uncensored` lists only uncensored, abliterated and heretic models from the
+  catalog, without the derivative penalty a plain ranking applies. Rows show an
+  `uncensored` line, and `--json` gains an `uncensored` field. Detection reads
+  the repository name, Hugging Face tags and the repository a quantized upload
+  converts.
+
 ## [0.6.10] - 2026-12-07
 
 ### Added

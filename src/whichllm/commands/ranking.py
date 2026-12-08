@@ -37,6 +37,7 @@ def rank_for_hardware(
     min_params: float | None = None,
     evidence_filter: str = "any",
     fit_filter: str = "any",
+    uncensored: bool = False,
 ) -> list[CompatibilityResult]:
     """Rank models for ``hardware`` the way ``whichllm`` shows them.
 
@@ -62,6 +63,7 @@ def rank_for_hardware(
         require_direct_top=True,
         evidence_filter=evidence_filter,
         fit_filter=fit_filter,
+        uncensored=uncensored,
     )
     ranked = rank_models(models, hardware, min_params_b=size_floor, **kwargs)
     if not ranked and size_floor is not None and min_params is None:

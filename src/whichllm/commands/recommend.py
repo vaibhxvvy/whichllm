@@ -164,6 +164,7 @@ def main_command(
     lm_studio_path: list[Path] | None,
     live: bool = False,
     ram_bandwidth: float | None = None,
+    uncensored: bool = False,
 ) -> None:
     """Detect hardware and recommend the best local LLMs."""
     if ctx.invoked_subcommand is not None:
@@ -258,6 +259,7 @@ def main_command(
                 min_params=min_params,
                 evidence_filter=evidence_mode,
                 fit_filter=fit_filter,
+                uncensored=uncensored,
             )
 
         # Exact KV sizes need each model's config.json. The index carries the
@@ -323,6 +325,10 @@ def main_command(
                 evidence_filter=evidence_mode,
                 fit_filter=fit_filter,
             )
+            if uncensored:
+                # Fixed-model engine packs run the publisher's own models, so
+                # an uncensored-only list has none to show.
+                pack_rows = []
             from whichllm.models.lmstudio import (
                 attach_local_matches,
                 discover_lmstudio_ggufs,

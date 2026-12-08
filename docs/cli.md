@@ -26,6 +26,7 @@ Common options:
 | `--profile` | Ranking profile: `general`, `coding`, `vision`, `math`, `any` |
 | `--evidence` | Benchmark evidence filter: `strict`, `base`, `any` |
 | `--direct` | Alias for `--evidence strict` |
+| `--uncensored` | List only uncensored / abliterated / heretic models from the catalog (see [Uncensored models](#uncensored-models)) |
 | `--status` | Compatibility option. Runtime columns are now shown by default |
 | `--details` | Show download metadata instead of runtime columns |
 | `--min-params` | Minimum model knowledge capacity in billions of parameters |
@@ -113,6 +114,8 @@ whichllm --ram-budget available
 whichllm --lm-studio-path /mnt/models/lm-studio
 whichllm --details
 whichllm --evidence strict
+whichllm --uncensored
+whichllm --uncensored --gpu "RTX 4090"
 whichllm --json | jq '.models[0]'
 ```
 
@@ -569,6 +572,27 @@ whichllm snippet "llama 3 8b gguf" --quant Q5_K_M
 | `any` | All evidence levels, including line interpolation and self-reported values |
 
 `--direct` is kept as a shorter alias for `--evidence strict`.
+
+## Uncensored models
+
+Hugging Face has no field for "refusals removed", so whichllm recognises an
+uncensored upload by its name (`uncensored`, `abliterated`, `heretic`,
+`obliterated`, `unfiltered`, and the `Dolphin`, `Lexi` and `Josiefied` lines),
+by a matching tag, or by the repository a quantized upload converts. Rows that
+match show an `uncensored` line under the model name, and `--json` carries
+`"uncensored": true`.
+
+`--uncensored` lists only those models, from the catalog whichllm already
+loads. A plain `whichllm` keeps one row per model family, and an abliterated
+upload shares its base model's family, so by default the original row is the
+one shown. `--uncensored` filters first, so the uncensored upload gets the row.
+
+The default ranking gives uncensored derivatives a 10-point score penalty,
+because they ride on the base model's benchmark line without being benchmarked
+themselves. Under `--uncensored` every row would carry it, so it is dropped
+there. Roleplay and NSFW fine-tunes keep their penalty. An abliterated model's
+score is the one of the model it derives from, and abliteration usually costs
+some quality, so treat the rank as an upper bound.
 
 ## Profiles
 
